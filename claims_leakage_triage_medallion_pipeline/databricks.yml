@@ -10,27 +10,30 @@ variables:
   pipeline_name:
     description: "Display name of the deployed pipeline"
     default: "Claims Leakage Triage Medallion Pipeline"
+  catalog:
+    description: "Unity Catalog catalog for the pipeline tables and the claims_ingest volume"
+    default: "workspace"
+  schema:
+    description: "Unity Catalog schema for the pipeline tables and the claims_ingest volume"
+    default: "default"
 
 targets:
   # The 'dev' target, for development purposes. This target is the default.
+  # No host: the bundle deploys to whatever workspace the CLI is authenticated to.
   dev:
     mode: development
     default: true
-    workspace:
-      host: https://dbc-3eeb20bb-68a2.cloud.databricks.com
 
   # The 'prod' target, used for production deployment.
   prod:
     mode: production
     workspace:
-      host: https://dbc-3eeb20bb-68a2.cloud.databricks.com
-      # We always use ~ so all resources live under the deploying user's home, keeping a single copy.
+      # ~ resolves to the deploying user's home in whatever workspace deploys this.
       root_path: ~/.bundle/${bundle.name}/${bundle.target}
 
-  # The 'staging' target, for deploying the self-contained bundle (data + pipeline +
-  # deploy-and-run job) to the second Databricks workspace.
+  # The 'staging' target, for installing this bundle in another environment.
+  # No host: authenticate to the target workspace and deploy with --target staging.
   staging:
     mode: production
     workspace:
-      host: https://dbc-22b8afa8-5c3a.cloud.databricks.com
       root_path: ~/.bundle/${bundle.name}/${bundle.target}

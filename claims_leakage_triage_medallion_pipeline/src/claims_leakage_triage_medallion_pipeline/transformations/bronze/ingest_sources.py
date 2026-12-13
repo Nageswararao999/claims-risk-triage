@@ -1,6 +1,7 @@
 """Bronze layer: raw ingestion of the synthetic insurance source files.
 
-Reads each raw source CSV from the workspace.default.claims_ingest volume and
+Reads each raw source CSV from the claims ingestion volume (path supplied by the
+pipeline configuration key claims.ingest_volume, set from bundle variables) and
 lands it as a bronze table with minimal transformation: values are kept exactly
 as received (raw strings), with the source file name and ingestion timestamp
 added for traceability. Batch/one-shot processing - no streaming.
@@ -8,7 +9,7 @@ added for traceability. Batch/one-shot processing - no streaming.
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 
-INGEST_VOLUME = "/Volumes/workspace/default/claims_ingest"
+INGEST_VOLUME = spark.conf.get("claims.ingest_volume")
 
 
 def _raw_csv(filename):

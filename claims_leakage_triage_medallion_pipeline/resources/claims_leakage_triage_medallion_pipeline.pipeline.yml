@@ -2,14 +2,16 @@ resources:
   pipelines:
     claims_leakage_triage_medallion_pipeline:
       name: ${var.pipeline_name}
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      # The raw-source volume path, consumed by the bronze layer via spark.conf.
+      configuration:
+        claims.ingest_volume: "/Volumes/${var.catalog}/${var.schema}/claims_ingest"
       libraries:
         - glob:
             include: ../src/claims_leakage_triage_medallion_pipeline/transformations/**
-      catalog: workspace
       channel: CURRENT
       continuous: false
-      parent_path: /Workspace/Users/${workspace.current_user.userName}
       photon: true
       root_path: ../src/claims_leakage_triage_medallion_pipeline
-      schema: default
       serverless: true

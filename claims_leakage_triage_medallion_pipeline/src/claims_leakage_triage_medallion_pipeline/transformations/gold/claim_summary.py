@@ -3,7 +3,7 @@
 Joins validated silver claims to member, provider, and payment-aggregate data
 on reliable keys (member_id, provider_id, claim_id) without inflating totals,
 and derives processing-time metrics. Schema matches the existing
-workspace.default.gold_claim_summary consumed by the Genie agent.
+gold_claim_summary consumed by the Genie agent.
 """
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F

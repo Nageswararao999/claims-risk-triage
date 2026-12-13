@@ -1,22 +1,32 @@
-"""One-time cutover for the Claims Leakage Triage Medallion Pipeline.
+"""One-time cutover utility for the Claims Leakage Triage Medallion Pipeline.
 
-Renames the generator-created gold tables to *_generator_backup so the
-pipeline can publish its own gold_claim_summary / gold_claim_risk
-materialized views under the exact same fully-qualified names (the Genie
-agent is wired to those names). No data is lost: the renamed tables remain
-queryable as backups, and the raw data is also preserved in
-/Volumes/workspace/default/claims_ingest, from which the pipeline rebuilds
-both gold tables.
+Renames pre-existing gold tables to *_generator_backup so the pipeline can
+publish its own gold_claim_summary / gold_claim_risk materialized views under
+the same names. No data is lost: the renamed tables remain queryable as
+backups, and the raw data also stays in the claims ingestion volume, from
+which the pipeline rebuilds both gold tables.
+
+Catalog and schema come from widgets, so this runs in any environment:
+
+dbutils.widgets / job parameters: catalog, schema
 
 This file lives at the pipeline root (outside transformations/) so it is NOT
-pipeline source. Run it manually once, right before the first pipeline update.
+pipeline source. Run it manually once, right before the first pipeline update,
+only if gold tables with those names already exist.
 """
-spark.sql(
-    "ALTER TABLE workspace.default.gold_claim_summary "
-    "RENAME TO workspace.default.gold_claim_summary_generator_backup"
-)
-spark.sql(
-    "ALTER TABLE workspace.default.gold_claim_risk "
-    "RENAME TO workspace.default.gold_claim_risk_generator_backup"
-)
-print("Renamed generator-created gold tables to *_generator_backup; the pipeline will now publish the fresh gold tables.")
+
+catalog = dbutils.widgets.get("catalog")
+schema = dbutils.widgets.get("schema")
+
+for table in ("gold_claim_summary", "gold_claim_risk"):
+    source = f"{catalog}.{schema}.{table}"
+    backup = f"{source}_generator_backup"
+    if spark.catalog.tableExists(source):
+        if not spark.catalog.tableExists(backup):
+            spark.sql(f"ALTER TABLE {source} RENAME TO {backup}")
+            print(f"Renamed {source} to {backup}")
+        else:
+            print(f"Backup {backup} already exists; leaving {source} in place")
+    else:
+        print(f"No existing {source}; nothing to do")
+
