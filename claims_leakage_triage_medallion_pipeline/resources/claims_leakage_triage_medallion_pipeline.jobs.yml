@@ -1,0 +1,19 @@
+# One-click deploy-and-run: seeds the synthetic source CSVs into the
+# workspace.default.claims_ingest volume, then runs the medallion pipeline
+# with a full refresh. Works unchanged in a fresh environment.
+resources:
+  jobs:
+    claims_leakage_triage_deploy_and_run:
+      name: ${var.pipeline_name} Deploy and Run
+      tasks:
+        - task_key: seed_data
+          notebook_task:
+            notebook_path: ../src/claims_leakage_triage_medallion_pipeline/seed_data.ipynb
+            base_parameters:
+              notebook_path: "{{task.notebook_path}}"
+        - task_key: run_pipeline
+          depends_on:
+            - task_key: seed_data
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.claims_leakage_triage_medallion_pipeline.id}
+            full_refresh: true

@@ -1,10 +1,15 @@
 # Declarative Automation Bundle configuration, more info here: https://docs.databricks.com/en/dev-tools/bundles/settings.html
 bundle:
-  name: "claims_leakage_triage_medallion_pipeline"
+  name: claims_leakage_triage_medallion_pipeline
 
 include:
   - resources/*.yml
   - resources/*/*.yml
+
+variables:
+  pipeline_name:
+    description: "Display name of the deployed pipeline"
+    default: "Claims Leakage Triage Medallion Pipeline"
 
 targets:
   # The 'dev' target, for development purposes. This target is the default.
@@ -19,9 +24,13 @@ targets:
     mode: production
     workspace:
       host: https://dbc-3eeb20bb-68a2.cloud.databricks.com
-      # We always use /Users/nageswara.bhatraju@cognizant.com for all resources to make sure we only have a single copy.
-      root_path: /Users/nageswara.bhatraju@cognizant.com/.bundle/${bundle.name}/${bundle.target}
-    run_as:
-      # This runs as nageswara.bhatraju@cognizant.com in production. We could also use a service principal here,
-      # see https://docs.databricks.com/dev-tools/bundles/permissions.html.
-      user_name: nageswara.bhatraju@cognizant.com
+      # We always use ~ so all resources live under the deploying user's home, keeping a single copy.
+      root_path: ~/.bundle/${bundle.name}/${bundle.target}
+
+  # The 'staging' target, for deploying the self-contained bundle (data + pipeline +
+  # deploy-and-run job) to the second Databricks workspace.
+  staging:
+    mode: production
+    workspace:
+      host: https://dbc-22b8afa8-5c3a.cloud.databricks.com
+      root_path: ~/.bundle/${bundle.name}/${bundle.target}
