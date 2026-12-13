@@ -1,0 +1,15 @@
+resources:
+  pipelines:
+    claims_leakage_triage_medallion_pipeline:
+      name: Claims Leakage Triage Medallion Pipeline
+      libraries:
+        - glob:
+            include: ../src/claims_leakage_triage_medallion_pipeline/transformations/**
+      catalog: workspace
+      channel: CURRENT
+      continuous: false
+      parent_path: /Workspace/Users/nageswara.bhatraju@cognizant.com
+      photon: true
+      root_path: ../src/claims_leakage_triage_medallion_pipeline
+      schema: default
+      serverless: true
